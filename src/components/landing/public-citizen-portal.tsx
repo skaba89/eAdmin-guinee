@@ -103,7 +103,8 @@ export function PublicCitizenPortal() {
       !serviceCatalogLoading &&
       !serviceCategories.some((category) => category.id === selectedCategory)
     ) {
-      setSelectedCategory('all')
+      const timer = window.setTimeout(() => setSelectedCategory('all'), 0)
+      return () => window.clearTimeout(timer)
     }
   }, [selectedCategory, serviceCatalogLoading, serviceCategories])
 
