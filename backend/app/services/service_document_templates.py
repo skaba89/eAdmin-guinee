@@ -17,6 +17,7 @@ from fastapi import HTTPException
 
 from app.models.administrative_service import AdministrativeService
 from app.models.service_request import ServiceRequest
+from app.services.country_profiles import resolve_country_profile
 
 ALLOWED_DOCUMENT_PLACEHOLDERS = frozenset(
     {
@@ -125,6 +126,9 @@ def render_approved_document(
             detail="L'intégrité du modèle documentaire approuvé ne peut pas être vérifiée.",
         )
 
+    # Only the existing Guinea edition is enabled until national deployment
+    # configuration and isolation are qualified together.
+    profile = resolve_country_profile("GN")
     issued_at = generated_at or datetime.now(timezone.utc)
     context = {
         "reference": request.reference,
@@ -155,7 +159,7 @@ def render_approved_document(
     rendered_body = _paragraph_html(body)
 
     html_content = f"""<!DOCTYPE html>
-<html lang="fr">
+<html lang="{profile.language}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -165,9 +169,9 @@ def render_approved_document(
     * {{ box-sizing: border-box; }}
     body {{ font-family: Georgia, 'Times New Roman', serif; color: #172033; line-height: 1.55; margin: 0 auto; max-width: 210mm; padding: 18mm; background: #fff; }}
     .flag {{ display: grid; grid-template-columns: repeat(3, 1fr); height: 6px; margin-bottom: 18px; }}
-    .flag span:nth-child(1) {{ background: #CE1126; }}
-    .flag span:nth-child(2) {{ background: #FCD116; }}
-    .flag span:nth-child(3) {{ background: #009460; }}
+    .flag span:nth-child(1) {{ background: {profile.flag_colors[0]}; }}
+    .flag span:nth-child(2) {{ background: {profile.flag_colors[1]}; }}
+    .flag span:nth-child(3) {{ background: {profile.flag_colors[2]}; }}
     header {{ text-align: center; border-bottom: 2px solid #0B2E58; padding-bottom: 16px; }}
     header h1 {{ margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 2px; color: #0B2E58; }}
     header .institution {{ margin-top: 8px; font-weight: 700; font-size: 14px; }}
@@ -184,7 +188,7 @@ def render_approved_document(
 <body>
   <div class="flag"><span></span><span></span><span></span></div>
   <header>
-    <h1>République de Guinée</h1>
+    <h1>{html.escape(profile.document_heading)}</h1>
     <div class="institution">{safe_institution}</div>
   </header>
   <main>
