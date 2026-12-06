@@ -67,7 +67,7 @@ export function AiAssistantPage() {
   } = useAiChatStore()
 
   const [input, setInput] = useState('')
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
@@ -136,7 +136,7 @@ export function AiAssistantPage() {
   }
 
   return (
-    <div className="h-full flex flex-col lg:flex-row bg-background dashboard-bg-v2">
+    <div className="min-h-0 min-w-0 h-full flex flex-col lg:flex-row bg-background dashboard-bg-v2">
       {/* Left Sidebar - Conversation History */}
       <AnimatePresence mode="wait">
         {sidebarOpen && (
@@ -145,7 +145,7 @@ export function AiAssistantPage() {
             animate={{ width: 280, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="h-full border-r border-border glass-premium flex flex-col shrink-0 overflow-hidden"
+            className="max-w-full max-h-[35dvh] lg:max-h-none lg:h-full border-r border-border glass-premium flex flex-col shrink-0 overflow-hidden"
           >
             {/* Sidebar Header */}
             <div className="px-4 py-4 border-b border-border shrink-0">
@@ -155,15 +155,16 @@ export function AiAssistantPage() {
                     <Sparkles className="h-4 w-4 text-[#C8A45C] dark:text-[#D4B878]" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-brand dark:text-primary">Assistant IA</h2>
+                    <h2 className="text-sm font-bold text-brand dark:text-primary">eAdmin IA</h2>
                     <p className="text-[10px] text-muted-foreground">eAdmin Guinée</p>
                   </div>
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Fermer les conversations"
                   onClick={() => setSidebarOpen(false)}
-                  className="h-7 w-7 text-muted-foreground hover:text-foreground lg:hidden"
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
                 >
                   ✕
                 </Button>
@@ -233,12 +234,13 @@ export function AiAssistantPage() {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Chat Header */}
-        <div className="px-6 py-3 border-b border-border glass-nav shrink-0 flex items-center justify-between">
+        <div className="px-3 sm:px-6 py-3 border-b border-border glass-nav shrink-0 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {!sidebarOpen && (
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Ouvrir les conversations"
                 onClick={() => setSidebarOpen(true)}
                 className="h-8 w-8 text-muted-foreground hover:text-foreground"
               >
@@ -393,12 +395,13 @@ export function AiAssistantPage() {
         )}
 
         {/* Input Area */}
-        <div className="px-6 py-4 border-t border-border glass-nav shrink-0">
+        <div className="px-3 sm:px-6 py-4 border-t border-border glass-nav shrink-0">
           <div className="max-w-3xl mx-auto">
             <div className="flex items-end gap-3">
               <div className="flex-1 relative">
                 <textarea
                   ref={inputRef}
+                  aria-label="Question administrative"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -423,6 +426,7 @@ export function AiAssistantPage() {
                 />
               </div>
               <button
+                aria-label="Envoyer la question"
                 onClick={handleSend}
                 disabled={!input.trim() || isLoading}
                 className="h-12 w-12 rounded-xl btn-premium shrink-0 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
@@ -435,7 +439,7 @@ export function AiAssistantPage() {
               </button>
             </div>
             <p className="text-[10px] text-muted-foreground mt-2 text-center">
-              L&apos;assistant IA peut faire des erreurs. Vérifiez les informations importantes auprès des services compétents.
+              L&apos;assistant IA peut faire des erreurs. Ne saisissez pas de données personnelles inutiles. Vérifiez les informations importantes auprès des services compétents.
             </p>
           </div>
         </div>
