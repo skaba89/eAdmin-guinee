@@ -258,7 +258,7 @@ export function MairieDashboardPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 p-4 md:p-6"
+      className="min-w-0 space-y-4 p-3 sm:space-y-6 sm:p-4 md:p-6"
     >
       {/* ═══════════════════════════════════════════════════════════════════════
           HEADER — MAIRIE DE KALOUM
@@ -286,7 +286,8 @@ export function MairieDashboardPage() {
               </div>
               <div className="flex-1">
                 <p className="text-xs uppercase tracking-[0.2em] text-[#C8A45C]/80 font-semibold">République de Guinée</p>
-                <h2 className="text-2xl font-bold mt-0.5 text-gradient-gold">{user?.mairie || 'Mairie de Kaloum'}</h2>
+                <p className="mt-1 text-xs font-semibold tracking-wide text-[#D4B878]">eAdmin Commune</p>
+                <h2 className="text-xl sm:text-2xl font-bold mt-0.5 text-gradient-gold">{user?.mairie || 'Mairie de Kaloum'}</h2>
                 <p className="text-sm text-white/70 mt-1">
                   Tableau de bord — État Civil & Résidence • {user?.name || 'Agent de Mairie'}
                 </p>
@@ -310,7 +311,7 @@ export function MairieDashboardPage() {
           STATS
       ═══════════════════════════════════════════════════════════════════════ */}
       <motion.div variants={itemVariants}>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3">
           {stats.map((stat) => (
             <Card key={stat.label} className="card-interactive overflow-hidden group">
               <CardContent className="flex items-center gap-3 p-4 relative">
@@ -932,7 +933,7 @@ export function MairieDashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3">
               {[
                 { label: 'GED Documents', icon: FileText, color: 'bg-gradient-to-br from-[#0B2E58] to-[#134A8E] hover:from-[#0B2E58]/90 hover:to-[#134A8E]/90 text-white', onClick: () => navigate('ged') },
                 { label: 'Courriers', icon: Mail, color: 'bg-gradient-to-br from-[#3B7DD8] to-[#5A96E6] hover:from-[#3B7DD8]/90 hover:to-[#5A96E6]/90 text-white', onClick: () => navigate('courriers') },
@@ -951,7 +952,7 @@ export function MairieDashboardPage() {
 
       {/* Generate Document Dialog */}
       <Dialog open={generateDocDialogOpen} onOpenChange={setGenerateDocDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100%-1rem)] max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileText className="size-5 text-gradient-gold" />
@@ -985,7 +986,7 @@ export function MairieDashboardPage() {
 
       {/* Note Dialog */}
       <Dialog open={noteDialogOpen} onOpenChange={setNoteDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100%-1rem)] max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MessageSquare className="size-5 text-[#C8A45C]" />
@@ -1007,7 +1008,7 @@ export function MairieDashboardPage() {
 
       {/* Delivery Dialog */}
       <Dialog open={deliveryDialogOpen} onOpenChange={setDeliveryDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100%-1rem)] max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Download className="size-5 text-emerald-600" />
