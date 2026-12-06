@@ -219,7 +219,7 @@ export function AgenceDashboardPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 p-4 md:p-6"
+      className="min-w-0 space-y-4 p-3 sm:space-y-6 sm:p-4 md:p-6"
     >
       {/* ═══════════════════════════════════════════════════════════════════════
           HEADER — ANIP (PREMIUM)
@@ -247,7 +247,8 @@ export function AgenceDashboardPage() {
               </div>
               <div className="flex-1">
                 <p className="text-xs uppercase tracking-[0.2em] text-[#C8A45C]/80 font-semibold">République de Guinée</p>
-                <h2 className="text-2xl font-bold mt-0.5 text-gradient-gold">{user?.institution || "Agence Nationale d'Identification (ANIP)"}</h2>
+                <p className="mt-1 text-xs font-semibold tracking-wide text-[#D4B878]">eAdmin Identité</p>
+                <h2 className="text-xl sm:text-2xl font-bold mt-0.5 text-gradient-gold">{user?.institution || "Agence Nationale d'Identification (ANIP)"}</h2>
                 <p className="text-sm text-white/70 mt-1">
                   Tableau de bord — Identification (CNI, Passeport, Permis) • {user?.name || 'Agent ANIP'}
                 </p>
@@ -782,7 +783,7 @@ export function AgenceDashboardPage() {
 
       {/* Generate Document Dialog */}
       <Dialog open={generateDocDialogOpen} onOpenChange={setGenerateDocDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileText className="size-5 text-gradient-gold" />
@@ -816,7 +817,7 @@ export function AgenceDashboardPage() {
 
       {/* Note Dialog */}
       <Dialog open={noteDialogOpen} onOpenChange={setNoteDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MessageSquare className="size-5 text-[#C8A45C]" />
@@ -838,7 +839,7 @@ export function AgenceDashboardPage() {
 
       {/* Delivery Dialog */}
       <Dialog open={deliveryDialogOpen} onOpenChange={setDeliveryDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Download className="size-5 text-emerald-600" />

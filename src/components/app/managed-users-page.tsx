@@ -278,15 +278,16 @@ export function ManagedUsersPage() {
   const activeCount = users.filter((user) => user.is_active).length
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
+    <div className="min-w-0 space-y-4 p-3 sm:space-y-6 sm:p-4 md:p-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Utilisateurs et portails</h1>
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground">eAdmin Identité</p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Utilisateurs et portails</h1>
           <p className="text-sm text-muted-foreground">
             Comptes réels PostgreSQL. Chaque compte administratif est rattaché à son tenant et à son institution.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => void loadUsers()} disabled={loading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Actualiser
           </Button>
@@ -367,7 +368,7 @@ export function ManagedUsersPage() {
       </Card>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Créer un compte réel</DialogTitle>
             <DialogDescription>
@@ -388,7 +389,7 @@ export function ManagedUsersPage() {
       </Dialog>
 
       <Dialog open={Boolean(editUser)} onOpenChange={(open) => { if (!open) setEditUser(null) }}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
           <DialogHeader><DialogTitle>Modifier le compte</DialogTitle><DialogDescription>Les changements de rôle/périmètre sont revalidés par le backend.</DialogDescription></DialogHeader>
           <UserForm
             form={form}
