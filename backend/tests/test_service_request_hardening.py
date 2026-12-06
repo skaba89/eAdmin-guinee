@@ -307,6 +307,7 @@ async def test_assignment_uses_authenticated_agent_not_client_identity(monkeypat
     )
     db = MagicMock()
     db.flush = AsyncMock()
+    db.refresh = AsyncMock()
 
     load_request = AsyncMock(return_value=item)
     append_note = AsyncMock()
@@ -339,3 +340,6 @@ async def test_assignment_uses_authenticated_agent_not_client_identity(monkeypat
     append_note.assert_awaited_once()
     assert "Agent Authentifié" in append_note.await_args.args[3]
     db.flush.assert_awaited_once()
+    db.refresh.assert_awaited_once_with(
+        item, attribute_names=["updated_at", "notes", "attachments", "generated_document"]
+    )
