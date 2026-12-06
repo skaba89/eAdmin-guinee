@@ -1,7 +1,8 @@
 export const BRAND = {
   name: 'eAdmin Guinée',
   fullName: 'eAdmin Guinée',
-  company: 'République de Guinée',
+  company: 'DSIG Consulting',
+  publisher: 'DataSphere Innovation Guinée',
   republic: 'République de Guinée',
   motto: 'Travail - Justice - Solidarité',
   tagline: 'La plateforme GovTech de nouvelle génération pour la Guinée et l\'Afrique',
