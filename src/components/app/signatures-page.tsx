@@ -162,7 +162,7 @@ export function SignaturesPage() {
   }
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
+    <div className="min-w-0 space-y-4 p-3 sm:space-y-6 sm:p-4 md:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex items-center gap-3">
@@ -170,7 +170,8 @@ export function SignaturesPage() {
               <PenTool className="size-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-[#0B2E58] dark:text-white">Parapheur électronique</h1>
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground">eAdmin Signature</p>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#0B2E58] dark:text-white">Parapheur électronique</h1>
               <p className="text-sm text-muted-foreground">
                 Visas, approbations, signatures internes et cachets soumis à contrôle serveur.
               </p>
@@ -328,7 +329,7 @@ export function SignaturesPage() {
                 <CardDescription>{verifyResult.reason}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
-                <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2">
+                <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 break-all">
                   <span className="text-muted-foreground">Signataire</span>
                   <span className="font-medium">{verifyResult.signer?.name || '—'} {verifyResult.signer?.role ? `(${verifyResult.signer.role})` : ''}</span>
                   <span className="text-muted-foreground">Action</span>
@@ -361,7 +362,7 @@ export function SignaturesPage() {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !isSubmitting && setDialogOpen(open)}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Traiter l’étape du parapheur</DialogTitle>
             <DialogDescription>
