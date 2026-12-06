@@ -244,6 +244,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Verify eAdmin module identity contract
+        run: bun scripts/check-eadmin-module-identity.ts
+
       - name: Run frontend diagnostics
         id: frontend_checks
         shell: bash
