@@ -248,7 +248,7 @@ export function BirthCertificateDbPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 p-4 md:p-6 dashboard-bg-v2 min-h-screen"
+      className="min-w-0 space-y-4 p-3 sm:space-y-6 sm:p-4 md:p-6 dashboard-bg-v2 min-h-screen"
     >
       {/* ═════════════════════════════════════════════════════════════════════
           HEADER
@@ -269,7 +269,8 @@ export function BirthCertificateDbPage() {
               </div>
               <div className="flex-1">
                 <p className="text-xs uppercase tracking-widest text-white/60 font-medium">République de Guinée</p>
-                <h2 className="text-2xl font-bold mt-0.5">Base de Données des Actes de Naissance</h2>
+                <p className="mt-1 text-xs font-semibold tracking-wide text-[#D4B878]">eAdmin État Civil</p>
+                <h2 className="text-xl sm:text-2xl font-bold mt-0.5">Base de Données des Actes de Naissance</h2>
                 <p className="text-sm text-white/70 mt-1">
                   Recherche, vérification et consultation des registres d&apos;état civil
                 </p>
@@ -277,7 +278,7 @@ export function BirthCertificateDbPage() {
               <div className="flex flex-col gap-2">
                 <Badge className="badge-premium border-0 bg-[#C8A45C] text-[#0B2E58] hover:bg-[#C8A45C]/90 font-semibold text-xs gap-1.5 shadow-sm">
                   <Database className="size-3" />
-                  Base Nationale
+                  Registres disponibles
                 </Badge>
                 <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-xs gap-1.5">
                   <CheckCircle2 className="size-3" />
@@ -293,7 +294,7 @@ export function BirthCertificateDbPage() {
           STATS CARDS
       ═════════════════════════════════════════════════════════════════════ */}
       <motion.div variants={itemVariants}>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3">
           {[
             { label: 'Total actes', value: stats.total, icon: Database, color: 'text-[#0B2E58] dark:text-[#3B7DD8]', bg: 'bg-[#0B2E58]/5 dark:bg-[#3B7DD8]/10' },
             { label: 'Actes actifs', value: stats.active, icon: CheckCircle2, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/20' },
@@ -319,7 +320,7 @@ export function BirthCertificateDbPage() {
           MAIN TABS: SEARCH + VERIFICATION
       ═════════════════════════════════════════════════════════════════════ */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="w-full sm:w-auto h-auto flex-wrap gap-1 bg-muted/50 p-1.5">
+        <TabsList className="w-full sm:w-auto h-auto justify-start flex-wrap gap-1 bg-muted/50 p-1.5">
           <TabsTrigger value="search" className="gap-1.5 text-sm data-[state=active]:bg-[#0B2E58] data-[state=active]:text-white">
             <Search className="size-4" />
             Recherche avancée
@@ -887,7 +888,7 @@ export function BirthCertificateDbPage() {
           DETAIL DIALOG
       ═════════════════════════════════════════════════════════════════════ */}
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100%-1rem)] max-w-2xl max-h-[90dvh] overflow-y-auto">
           {detailRecord && (
             <>
               <DialogHeader>
