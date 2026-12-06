@@ -278,8 +278,8 @@ export function AppSidebar() {
           )}
         >
           <img
-            src="/logo-128.png"
-            alt="Armories de la République de Guinée"
+            src="/eadmin-brand-mark.svg"
+            alt="Logo eAdmin Guinée"
             className="h-10 w-10 object-contain"
           />
         </div>
