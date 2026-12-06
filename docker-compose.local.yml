@@ -68,7 +68,7 @@ services:
     networks: [eadmin-local]
 
   minio:
-    image: minio/minio:latest
+    image: ${LOCAL_MINIO_IMAGE:-cgr.dev/chainguard/minio:latest}
     container_name: eadmin-local-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
