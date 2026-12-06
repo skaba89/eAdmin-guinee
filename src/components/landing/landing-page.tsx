@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useAppStore } from '@/store/app-store'
 import { BRAND, DEMO_STATS, LEGAL_REFERENCES } from '@/lib/constants'
+import { EADMIN_MODULES, MODULE_STATUS_LABELS } from '@/lib/eadmin-modules'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -121,44 +122,8 @@ function TypingReveal({ text, className }: { text: string; className?: string })
 }
 
 /* ─── Data ────────────────────────────────────────────── */
-const modules = [
-  {
-    icon: FileText,
-    title: 'GED',
-    desc: 'Gestion Électronique des Documents',
-    detail: 'Archivage des décrets, arrêtés, circulaires et notes de service conformément au Code administratif de la République de Guinée.',
-  },
-  {
-    icon: Mail,
-    title: 'Courriers Numériques',
-    desc: 'Courriers entrants et sortants',
-    detail: 'Circuit du visa obligatoire : Service → Direction → Secrétariat Général → Cabinet du Ministre. Traçabilité complète avec horodatage certifié.',
-  },
-  {
-    icon: GitBranch,
-    title: 'Workflows Administratifs',
-    desc: 'Automatisation des processus',
-    detail: 'Procédures réglementaires : approbation budgétaire, marchés publics, recrutement fonction publique. Conformité au Code des marchés publics.',
-  },
-  {
-    icon: PenTool,
-    title: 'Signatures Électroniques',
-    desc: 'Signature numérique certifiée',
-    detail: 'Conforme au Décret n°D/2022/PRG/SGG sur la signature électronique à valeur juridique. Certification et non-répudiation garanties.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Dashboard Décisionnel',
-    desc: 'Tableaux de bord & KPIs',
-    detail: 'Indicateurs du Plan National de Développement (PND) et suivi des performances interministérielles en temps réel.',
-  },
-  {
-    icon: Sparkles,
-    title: 'IA & Automatisation',
-    desc: 'Intelligence artificielle intégrée',
-    detail: 'Classification automatique des courriers conformément à la nomenclature administrative guinéenne. OCR intelligent et routing automatique.',
-  },
-]
+const moduleIcons = { administration: Building2, citoyen: Users, commune: Landmark, 'etat-civil': BookOpen, ged: FileText, signature: PenTool, finance: BarChart3, paiement: Database, identite: Fingerprint, ia: Sparkles, analytics: BarChart3, gis: MapPin, connect: Code2, 'rendez-vous': Bell, opendata: Globe }
+const modules = EADMIN_MODULES.map(module => ({ ...module, icon: moduleIcons[module.id] }))
 
 const features = [
   { icon: Search, title: 'OCR Intelligent', desc: 'Reconnaissance optique de caractères pour numériser les documents administratifs papier.' },
@@ -563,22 +528,22 @@ export function LandingPage() {
               <span className="text-gradient-gold">l&apos;administration numérique</span>
             </h2>
             <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-              Six modules intégrés conformes aux exigences réglementaires de la République de Guinée.
+              Quinze modules eAdmin Guinée : découvrez les fonctions existantes, celles en qualification et la feuille de route.
             </p>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {modules.map((mod) => (
-              <motion.div key={mod.title} variants={fadeUp}>
+              <motion.div key={mod.name} variants={fadeUp}>
                 <div className="card-interactive h-full group">
                   <div className="p-6">
                     {/* Refined icon container with gradient on hover */}
                     <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-[#0B2E58]/10 to-[#3B7DD8]/5 dark:from-primary/10 dark:to-primary/5 group-hover:from-[#0B2E58] group-hover:to-[#134A8E] dark:group-hover:from-primary dark:group-hover:to-primary/80 transition-all duration-400">
                       <mod.icon className="h-6 w-6 text-[#0B2E58] dark:text-primary group-hover:text-[#C8A45C] transition-colors duration-400" />
                     </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-1">{mod.title}</h3>
-                    <p className="text-sm font-medium text-gradient-gold mb-3">{mod.desc}</p>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{mod.detail}</p>
+                    <h3 className="text-lg font-semibold text-foreground mb-1">{mod.name}</h3>
+                    <p className="text-sm font-medium text-gradient-gold mb-3">{MODULE_STATUS_LABELS[mod.status]}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{mod.description}</p>
                   </div>
                 </div>
               </motion.div>
