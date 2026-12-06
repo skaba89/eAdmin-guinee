@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getAccessiblePages } from '@/lib/rbac'
+import { moduleForPage } from '@/lib/eadmin-modules'
 import { canRoleSeeSpecializedPage } from '@/lib/specialized-page-role-policy'
 import type { UserInfo } from '@/store/app-store'
 
@@ -150,7 +151,9 @@ function PremiumNavItem({
     <motion.button
       key={page}
       onClick={onClick}
-      title={collapsed ? label : undefined}
+      title={moduleForPage(page)?.name ?? (collapsed ? label : undefined)}
+      aria-label={label}
+      aria-current={isActive ? 'page' : undefined}
       className={cn(
         'group relative flex items-center w-full rounded-lg text-sm font-medium transition-all duration-300 ease-out',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent',

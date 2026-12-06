@@ -20,6 +20,9 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { motion, AnimatePresence } from 'framer-motion'
+import { moduleForPage } from '@/lib/eadmin-modules'
+import { canAccessPage } from '@/lib/rbac'
+import { canRoleSeeSpecializedPage } from '@/lib/specialized-page-role-policy'
 
 const PAGE_TITLES: Record<string, string> = {
   dashboard: 'Tableau de bord',
@@ -130,13 +133,15 @@ export function AppHeader() {
   // Filter search results
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return []
-    const q = searchQuery.toLowerCase()
+    const q = searchQuery.trim().toLowerCase()
     return SEARCH_ITEMS.filter(item => {
       // Hide admin-only pages from citizens
       if (user?.role === 'citizen' && citizenHiddenPages.includes(item.page)) return false
+      if (!canAccessPage(user, item.page) || !canRoleSeeSpecializedPage(item.page, user?.role)) return false
       return item.label.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)
+        || (moduleForPage(item.page)?.name.toLowerCase().includes(q) ?? false)
     }).slice(0, 6)
-  }, [searchQuery, user?.role])
+  }, [searchQuery, user])
 
   // Close search dropdown when clicking outside
   useEffect(() => {
@@ -177,6 +182,7 @@ export function AppHeader() {
   }
 
   const pageTitle = PAGE_TITLES[currentPage] || 'eAdmin Guinée'
+  const activeModule = moduleForPage(currentPage)
 
   // Detect macOS for shortcut display
   const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform)
@@ -205,6 +211,7 @@ export function AppHeader() {
             <h1 className="text-base sm:text-lg font-semibold tracking-tight truncate text-foreground">
               {pageTitle}
             </h1>
+            {activeModule && <span className="hidden xl:inline-block shrink-0 rounded-md border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{activeModule.name}</span>}
           </div>
           {/* Breadcrumb-style subtitle */}
           <div className="flex items-center gap-1.5 mt-0.5">
