@@ -286,11 +286,11 @@ export function FeatureWalkthroughPlayer() {
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const totalDuration = WALKTHROUGH_STEPS.reduce((acc, s) => acc + s.duration, 0)
-  let accumulated = 0
-  const foundStep = WALKTHROUGH_STEPS.findIndex(item => {
-    accumulated += (item.duration / totalDuration) * 100
-    return progress < accumulated
-  })
+  const foundStep = WALKTHROUGH_STEPS.findIndex((_, index) =>
+    progress < WALKTHROUGH_STEPS.slice(0, index + 1).reduce(
+      (sum, item) => sum + (item.duration / totalDuration) * 100, 0,
+    ),
+  )
   const currentStep = foundStep < 0 ? WALKTHROUGH_STEPS.length - 1 : foundStep
   const step = WALKTHROUGH_STEPS[currentStep]
 
