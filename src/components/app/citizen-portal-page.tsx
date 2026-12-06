@@ -473,7 +473,7 @@ export function CitizenPortalPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 p-4 md:p-6"
+      className="min-w-0 space-y-4 p-3 sm:space-y-6 sm:p-4 md:p-6"
     >
       {/* ═══════════════════════════════════════════════════════════════════════
           HEADER — GUINÉE SERVICES PUBLICS
@@ -502,9 +502,10 @@ export function CitizenPortalPage() {
               </div>
               <div className="flex-1">
                 <p className="text-xs uppercase tracking-[0.2em] text-[#C8A45C]/70 font-medium">République de Guinée</p>
-                <h2 className="text-2xl font-bold mt-0.5 tracking-tight">Guinée Services Publics</h2>
+                <p className="mt-1 text-xs font-semibold tracking-wide text-[#D4B878]">eAdmin Citoyen</p>
+                <h2 className="text-xl sm:text-2xl font-bold mt-0.5 tracking-tight">Guinée Services Publics</h2>
                 <p className="text-sm text-white/60 mt-1 max-w-xl leading-relaxed">
-                  Portail officiel des démarches administratives — Soumettez vos demandes, suivez l&apos;avancement et recevez vos documents
+                  Portail des démarches administratives — Soumettez vos demandes, suivez l&apos;avancement et recevez vos documents
                 </p>
               </div>
               <div className="flex flex-col gap-2">
@@ -581,7 +582,7 @@ export function CitizenPortalPage() {
             <CardDescription className="text-xs">Raccourcis vers les modules liés</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-3">
               {[
                 { label: 'Mes demandes', icon: FileText, color: 'bg-gradient-to-br from-[#0B2E58] to-[#134A8E] hover:from-[#0B2E58]/90 hover:to-[#134A8E]/90 text-white shadow-navy', onClick: () => setActiveTab('mes-demandes') },
                 { label: 'Suivi dossier', icon: Search, color: 'bg-gradient-to-br from-[#3B7DD8] to-[#2A6BC7] hover:from-[#3B7DD8]/90 hover:to-[#2A6BC7]/90 text-white shadow-navy', onClick: () => setActiveTab('suivi') },
@@ -622,7 +623,7 @@ export function CitizenPortalPage() {
           TABS NAVIGATION
       ═══════════════════════════════════════════════════════════════════════ */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="w-full sm:w-auto h-auto flex-wrap gap-1 bg-muted/40 p-1.5 rounded-xl border border-[#C8A45C]/10 dark:border-[#D4B878]/5">
+        <TabsList className="w-full sm:w-auto h-auto justify-start flex-wrap gap-1 bg-muted/40 p-1.5 rounded-xl border border-[#C8A45C]/10 dark:border-[#D4B878]/5">
           <TabsTrigger value="services" className="gap-1.5 text-sm rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0B2E58] data-[state=active]:to-[#134A8E] data-[state=active]:text-white data-[state=active]:shadow-navy dark:data-[state=active]:from-[#3B7DD8] dark:data-[state=active]:to-[#2A6BC7] transition-all duration-300">
             <Globe className="size-4" />
             Services
@@ -1545,7 +1546,7 @@ export function CitizenPortalPage() {
           REQUEST SUBMISSION DIALOG
       ═══════════════════════════════════════════════════════════════════════ */}
       <Dialog open={requestDialogOpen} onOpenChange={setRequestDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100%-1rem)] max-w-2xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-[#0B2E58] dark:text-[#3B7DD8]">
               {selectedService && <selectedService.icon className="size-5" />}
@@ -1814,7 +1815,7 @@ export function CitizenPortalPage() {
           REQUEST DETAIL DIALOG
       ═══════════════════════════════════════════════════════════════════════ */}
       <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-[calc(100%-1rem)] max-w-2xl max-h-[90dvh] overflow-y-auto">
           {selectedRequest && (
             <>
               <DialogHeader>
