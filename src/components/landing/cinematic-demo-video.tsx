@@ -70,8 +70,8 @@ function useAnimatedCounter(target: number, isActive: boolean, duration: number 
 function useTypewriter(text: string, isActive: boolean, speed: number = 30) {
   const [displayed, setDisplayed] = useState('')
   useEffect(() => {
-    if (!isActive) { setDisplayed(''); return }
-    setDisplayed('')
+    if (!isActive) return
+    const resetTimer = setTimeout(() => setDisplayed(''), 0)
     let i = 0
     const timer = setInterval(() => {
       if (i < text.length) {
@@ -81,9 +81,9 @@ function useTypewriter(text: string, isActive: boolean, speed: number = 30) {
         clearInterval(timer)
       }
     }, speed)
-    return () => clearInterval(timer)
+    return () => { clearTimeout(resetTimer); clearInterval(timer) }
   }, [text, isActive, speed])
-  return displayed
+  return isActive ? displayed : ''
 }
 
 // ─── SCENE VISUAL COMPONENTS ───────────────────────────────────────────────
@@ -456,7 +456,6 @@ function SceneContent({ scene, active }: { scene: Scene; active: boolean }) {
 export function CinematicDemoVideo({ className }: { className?: string }) {
   const navigate = useAppStore(s => s.navigate)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [currentScene, setCurrentScene] = useState(0)
   const [progress, setProgress] = useState(0)
   const [hasStarted, setHasStarted] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -468,6 +467,12 @@ export function CinematicDemoVideo({ className }: { className?: string }) {
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const totalDuration = SCENES.reduce((acc, s) => acc + s.duration, 0)
+  let accumulated = 0
+  const foundScene = SCENES.findIndex(item => {
+    accumulated += (item.duration / totalDuration) * 100
+    return progress < accumulated
+  })
+  const currentScene = foundScene < 0 ? SCENES.length - 1 : foundScene
   const scene = SCENES[currentScene]
   const narration = useTypewriter(scene?.narration || '', isPlaying, 25 / speed)
 
@@ -482,14 +487,14 @@ export function CinematicDemoVideo({ className }: { className?: string }) {
   }, [hasStarted, startPlayback])
 
   const reset = useCallback(() => {
-    setIsPlaying(false); setCurrentScene(0); setProgress(0)
+    setIsPlaying(false); setProgress(0)
   }, [])
 
   const goNext = useCallback(() => {
     if (currentScene < SCENES.length - 1) {
       let p = 0
       for (let i = 0; i <= currentScene; i++) p += (SCENES[i].duration / totalDuration) * 100
-      setProgress(p); setCurrentScene(prev => prev + 1)
+      setProgress(p)
     }
   }, [currentScene, totalDuration])
 
@@ -497,7 +502,7 @@ export function CinematicDemoVideo({ className }: { className?: string }) {
     if (currentScene > 0) {
       let p = 0
       for (let i = 0; i < currentScene - 1; i++) p += (SCENES[i].duration / totalDuration) * 100
-      setProgress(p); setCurrentScene(prev => prev - 1)
+      setProgress(p)
     }
   }, [currentScene, totalDuration])
 
@@ -518,15 +523,6 @@ export function CinematicDemoVideo({ className }: { className?: string }) {
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
   }, [isPlaying, totalDuration, speed])
 
-  // Scene from progress
-  useEffect(() => {
-    let acc = 0
-    for (let i = 0; i < SCENES.length; i++) {
-      acc += (SCENES[i].duration / totalDuration) * 100
-      if (progress < acc) { setCurrentScene(i); break }
-      if (i === SCENES.length - 1) setCurrentScene(i)
-    }
-  }, [progress, totalDuration])
 
   // Auto-hide controls
   useEffect(() => {

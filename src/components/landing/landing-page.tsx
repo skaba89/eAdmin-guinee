@@ -91,15 +91,10 @@ function FloatingParticles() {
 /* ─── Typing Reveal Text ─────────────────────────────── */
 function TypingReveal({ text, className }: { text: string; className?: string }) {
   const [displayed, setDisplayed] = useState('')
-  const [started, setStarted] = useState(false)
   const ref = useRef(null)
   const inView = useInView(ref, { once: true })
 
-  useEffect(() => {
-    if (inView && !started) {
-      setStarted(true)
-    }
-  }, [inView, started])
+  const started = inView
 
   useEffect(() => {
     if (!started) return
