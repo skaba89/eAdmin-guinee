@@ -249,11 +249,11 @@ function exportCSV(data: Record<string, string | number>[], filename: string) {
   URL.revokeObjectURL(url)
 }
 
-function exportPDFReport(period: string, summary: { label: string; value: string; change: string }[], chartData: { month: string; courriers: number; documents: number; workflows: number }[], serviceDataRows: { service: string; courriers: number; documents: number; workflows: number }[]) {
+function exportTextReport(period: string, summary: { label: string; value: string; change: string }[], chartData: { month: string; courriers: number; documents: number; workflows: number }[], serviceDataRows: { service: string; courriers: number; documents: number; workflows: number }[]) {
   const periodLabel = periods.find(p => p.value === period)?.label || period
   const lines = [
     '═══════════════════════════════════════════════════════════',
-    '  eAdmin Guinée — Rapport Analytics',
+    '  eAdmin Guinée — Rapport Analytics — DONNÉES FICTIVES',
     '═══════════════════════════════════════════════════════════',
     '',
     `  Période : ${periodLabel}`,
@@ -298,7 +298,7 @@ function exportPDFReport(period: string, summary: { label: string; value: string
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `rapport-analytics-${period}-${new Date().toISOString().slice(0, 10)}.txt`
+  a.download = `demo-rapport-analytics-${period}-${new Date().toISOString().slice(0, 10)}.txt`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -307,7 +307,7 @@ export default function AnalyticsPage() {
   const navigate = useAppStore((s) => s.navigate)
   const [selectedPeriod, setSelectedPeriod] = useState<string>('30d')
   const [successToast, setSuccessToast] = useState('')
-  const [exportingPdf, setExportingPdf] = useState(false)
+  const [exportingText, setExportingText] = useState(false)
   const [exportingCsv, setExportingCsv] = useState(false)
 
   const currentSummary = periodSummaryData[selectedPeriod]?.[0] || periodSummaryData['30d'][0]
@@ -322,14 +322,14 @@ export default function AnalyticsPage() {
     }
   }, [successToast])
 
-  const handleExportPDF = useCallback(async () => {
-    setExportingPdf(true)
-    setSuccessToast('Rapport PDF en cours de génération...')
+  const handleExportText = useCallback(async () => {
+    setExportingText(true)
+    setSuccessToast('Rapport texte en cours de génération...')
     // Simulate a brief delay for UX
     await new Promise(r => setTimeout(r, 1200))
-    exportPDFReport(selectedPeriod, currentSummary, currentChartData, currentServiceData)
-    setSuccessToast('Rapport PDF téléchargé avec succès !')
-    setExportingPdf(false)
+    exportTextReport(selectedPeriod, currentSummary, currentChartData, currentServiceData)
+    setSuccessToast('Rapport texte téléchargé avec succès !')
+    setExportingText(false)
   }, [selectedPeriod, currentSummary, currentChartData, currentServiceData])
 
   const handleExportCSV = useCallback(async () => {
@@ -338,12 +338,13 @@ export default function AnalyticsPage() {
     await new Promise(r => setTimeout(r, 800))
     // Combine all data into one CSV export
     const allData = currentChartData.map(row => ({
+      Source: 'DONNÉES FICTIVES',
       Période: row.month,
       Courriers: row.courriers,
       Documents: row.documents,
       Workflows: row.workflows,
     }))
-    exportCSV(allData, `analytics-${selectedPeriod}-${new Date().toISOString().slice(0, 10)}.csv`)
+    exportCSV(allData, `demo-analytics-${selectedPeriod}-${new Date().toISOString().slice(0, 10)}.csv`)
     setSuccessToast('Export CSV téléchargé avec succès !')
     setExportingCsv(false)
   }, [selectedPeriod, currentChartData])
@@ -353,29 +354,33 @@ export default function AnalyticsPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 p-4 md:p-6"
+      className="min-w-0 space-y-4 p-3 sm:space-y-6 sm:p-4 md:p-6"
     >
       {/* Page Header */}
       <motion.div variants={itemVariants} className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B2E58] dark:text-white">
-            Analytics
+            eAdmin Analytics
           </h1>
           <p className="text-muted-foreground text-sm">
-            Analyses avancées et indicateurs de performance — eAdmin Guinée
+            Analyses avancées et indicateurs de performance — données de démonstration
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={handleExportPDF} disabled={exportingPdf}>
-            {exportingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
-            Export PDF
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={handleExportText} disabled={exportingText}>
+            {exportingText ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+            Export TXT
           </Button>
           <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={handleExportCSV} disabled={exportingCsv}>
             {exportingCsv ? <Loader2 className="size-3.5 animate-spin" /> : <FileSpreadsheet className="size-3.5" />}
-            Export Excel
+            Export CSV
           </Button>
         </div>
       </motion.div>
+
+      <div role="note" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+        Données fictives : ces indicateurs et exports illustrent le module. Ils ne constituent pas des statistiques institutionnelles réelles.
+      </div>
 
       {/* Quick Actions */}
       <motion.div variants={itemVariants}>
@@ -730,13 +735,13 @@ export default function AnalyticsPage() {
           <p className="text-xs text-muted-foreground">Téléchargez les rapports dans le format de votre choix</p>
         </div>
         <div className="flex gap-2">
-          <Button className="gap-1.5 bg-[#0B2E58] text-white hover:bg-[#0B2E58]/90" onClick={handleExportPDF} disabled={exportingPdf}>
-            {exportingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
-            Export PDF
+          <Button className="gap-1.5 bg-[#0B2E58] text-white hover:bg-[#0B2E58]/90" onClick={handleExportText} disabled={exportingText}>
+            {exportingText ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+            Export TXT
           </Button>
           <Button variant="outline" className="gap-1.5" onClick={handleExportCSV} disabled={exportingCsv}>
             {exportingCsv ? <Loader2 className="size-3.5 animate-spin" /> : <FileSpreadsheet className="size-3.5" />}
-            Export Excel
+            Export CSV
           </Button>
         </div>
       </motion.div>
