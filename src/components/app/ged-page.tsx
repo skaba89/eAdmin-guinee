@@ -370,20 +370,21 @@ export function GedPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-3">
           <div className="rounded-xl bg-brand/10 p-2.5 dark:bg-primary/20">
             <Library className="h-6 w-6 text-brand dark:text-primary" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-brand dark:text-primary">Gestion Électronique des Documents</h2>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground">eAdmin GED</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-brand dark:text-primary">Gestion Électronique des Documents</h2>
             <p className="text-sm text-muted-foreground">
               Documents réels du périmètre {user?.institution || 'institutionnel'} — stockage serveur, versions et empreintes SHA-256.
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => void load()} disabled={loading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Actualiser
@@ -408,7 +409,7 @@ export function GedPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {statsCards.map(({ label, value, icon: Icon }) => (
           <Card key={label}>
             <CardContent className="p-4">
@@ -587,7 +588,7 @@ export function GedPage() {
       </Card>
 
       <Dialog open={importOpen} onOpenChange={(open) => { setImportOpen(open); if (!open && !importBusy) resetImport() }}>
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Importer un document officiel</DialogTitle>
             <DialogDescription>
@@ -648,7 +649,7 @@ export function GedPage() {
       </Dialog>
 
       <Dialog open={versionsOpen} onOpenChange={setVersionsOpen}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Historique des versions</DialogTitle>
             <DialogDescription>
