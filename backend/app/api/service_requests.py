@@ -638,6 +638,7 @@ async def assign_service_request(
         "notification",
     )
     await db.flush()
+    await db.refresh(item, attribute_names=["updated_at", "notes", "attachments", "generated_document"])
     return _serialize_request(item)
 
 
@@ -685,6 +686,7 @@ async def complete_service_request(
         "decision",
     )
     await db.flush()
+    await db.refresh(item, attribute_names=["updated_at", "notes", "attachments", "generated_document"])
     return _serialize_request(item)
 
 
@@ -927,4 +929,5 @@ async def rate_service_request(
     item.satisfaction_comment = payload.comment
     item.satisfaction_rated_at = datetime.now(timezone.utc)
     await db.flush()
+    await db.refresh(item, attribute_names=["updated_at", "notes", "attachments", "generated_document"])
     return _serialize_request(item)

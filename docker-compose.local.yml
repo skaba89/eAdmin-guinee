@@ -68,7 +68,7 @@ services:
     networks: [eadmin-local]
 
   minio:
-    image: minio/minio:latest
+    image: ${LOCAL_MINIO_IMAGE:-cgr.dev/chainguard/minio:latest}
     container_name: eadmin-local-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
@@ -85,7 +85,9 @@ services:
     networks: [eadmin-local]
 
   minio-init:
-    image: minio/mc:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: eadmin-local-minio-init
     restart: "no"
     depends_on:
@@ -93,22 +95,28 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-eadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ["python", "-c"]
     command:
-      - >-
-        attempt=0;
-        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1;
-        do
-          attempt=$$((attempt + 1));
-          if [ "$$attempt" -ge 60 ]; then
-            echo "ERROR: MinIO n'est pas joignable sur minio:9000 après 120 secondes" >&2;
-            exit 1;
-          fi;
-          sleep 2;
-        done;
-        mc mb --ignore-existing local/eadmin-documents;
-        mc anonymous set none local/eadmin-documents >/dev/null 2>&1 || true;
-        echo "Bucket MinIO eadmin-documents prêt."
+      - |
+        import os, time
+        from minio import Minio
+        from minio.error import S3Error
+        client = Minio("minio:9000", access_key=os.environ["MINIO_ROOT_USER"], secret_key=os.environ["MINIO_ROOT_PASSWORD"], secure=False)
+        for attempt in range(60):
+            try:
+                if not client.bucket_exists("eadmin-documents"):
+                    client.make_bucket("eadmin-documents")
+                try:
+                    client.delete_bucket_policy("eadmin-documents")
+                except S3Error as exc:
+                    if exc.code != "NoSuchBucketPolicy":
+                        raise
+                print("Private bucket eadmin-documents ready")
+                break
+            except Exception:
+                if attempt == 59:
+                    raise
+                time.sleep(2)
     networks: [eadmin-local]
 
   mailpit:

@@ -274,7 +274,6 @@ const WALKTHROUGH_STEPS: WalkthroughStep[] = [
 export function FeatureWalkthroughPlayer() {
   const navigate = useAppStore((s) => s.navigate)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [currentStep, setCurrentStep] = useState(0)
   const [progress, setProgress] = useState(0)
   const [isMuted, setIsMuted] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -287,6 +286,12 @@ export function FeatureWalkthroughPlayer() {
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const totalDuration = WALKTHROUGH_STEPS.reduce((acc, s) => acc + s.duration, 0)
+  const foundStep = WALKTHROUGH_STEPS.findIndex((_, index) =>
+    progress < WALKTHROUGH_STEPS.slice(0, index + 1).reduce(
+      (sum, item) => sum + (item.duration / totalDuration) * 100, 0,
+    ),
+  )
+  const currentStep = foundStep < 0 ? WALKTHROUGH_STEPS.length - 1 : foundStep
   const step = WALKTHROUGH_STEPS[currentStep]
 
   const startPlayback = useCallback(() => {
@@ -301,7 +306,6 @@ export function FeatureWalkthroughPlayer() {
 
   const reset = useCallback(() => {
     setIsPlaying(false)
-    setCurrentStep(0)
     setProgress(0)
   }, [])
 
@@ -312,7 +316,6 @@ export function FeatureWalkthroughPlayer() {
     let p = 0
     for (let i = 0; i < index; i++) p += (WALKTHROUGH_STEPS[i].duration / totalDuration) * 100
     setProgress(p)
-    setCurrentStep(index)
   }, [hasStarted, totalDuration])
 
   const goNext = useCallback(() => {
@@ -340,15 +343,6 @@ export function FeatureWalkthroughPlayer() {
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
   }, [isPlaying, totalDuration])
 
-  // Determine current step from progress
-  useEffect(() => {
-    let accumulated = 0
-    for (let i = 0; i < WALKTHROUGH_STEPS.length; i++) {
-      accumulated += (WALKTHROUGH_STEPS[i].duration / totalDuration) * 100
-      if (progress < accumulated) { setCurrentStep(i); break }
-      if (i === WALKTHROUGH_STEPS.length - 1) setCurrentStep(i)
-    }
-  }, [progress, totalDuration])
 
   // Auto-hide controls
   useEffect(() => {

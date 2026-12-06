@@ -95,9 +95,9 @@ export function AccessGuard({ page, children }: { page: AppPage; children: React
   }, [user])
 
   // Reset loggedRef when page changes
-  if (loggedRef.current && guardState === 'ok') {
-    loggedRef.current = false
-  }
+  useEffect(() => {
+    if (guardState === 'ok') loggedRef.current = false
+  }, [guardState])
 
   // Side effects must run in useEffect to avoid setState-during-render errors
   useEffect(() => {

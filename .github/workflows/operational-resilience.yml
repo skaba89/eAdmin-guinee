@@ -68,7 +68,7 @@ jobs:
 
   backup-restore-drill:
     name: PostgreSQL backup and restore drill
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -95,7 +95,18 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y postgresql-client
+          sudo apt-get install -y postgresql-client-16
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+
+      - name: Verify PostgreSQL toolchain major version
+        shell: bash
+        run: |
+          for tool in psql pg_dump pg_restore; do
+            "$tool" --version
+            "$tool" --version | grep -Eq 'PostgreSQL\) 16\.'
+          done
+          test "$(psql "$SOURCE_URL" -Atc 'SHOW server_version_num')" -ge 160000
+          test "$(psql "$SOURCE_URL" -Atc 'SHOW server_version_num')" -lt 170000
 
       - name: Seed recovery probe
         shell: bash
@@ -144,7 +155,8 @@ jobs:
         with:
           name: postgres-restore-drill-evidence
           path: .ci-backups
-          if-no-files-found: ignore
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 3
 
   resilience-gate:

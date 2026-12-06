@@ -105,7 +105,7 @@ test.describe('Authentication — real stack', () => {
     const status = await submitLogin(page, citizenEmail, 'Wrong-Password!2026')
 
     expect(status).toBe(401)
-    await expect(page.getByRole('alert')).toContainText('Email ou mot de passe incorrect.')
+    await expect(page.getByRole('alert').filter({ hasText: 'Email ou mot de passe incorrect.' })).toBeVisible()
     await expect(page.locator('#login-email')).toBeVisible()
     await expect(page.locator('aside')).toHaveCount(0)
     await expectNoStoredAuthTokens(page)
@@ -116,7 +116,7 @@ test.describe('Authentication — real stack', () => {
     const status = await submitLogin(page, unknownEmail, password)
 
     expect(status).toBe(401)
-    await expect(page.getByRole('alert')).toContainText('Email ou mot de passe incorrect.')
+    await expect(page.getByRole('alert').filter({ hasText: 'Email ou mot de passe incorrect.' })).toBeVisible()
     await expect(page.locator('#login-email')).toBeVisible()
     await expect(page.locator('aside')).toHaveCount(0)
     await expectNoStoredAuthTokens(page)

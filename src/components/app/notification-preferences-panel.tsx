@@ -89,7 +89,8 @@ export function NotificationPreferencesPanel() {
   }
 
   useEffect(() => {
-    void loadPreferences()
+    const timer = window.setTimeout(() => { void loadPreferences() }, 0)
+    return () => window.clearTimeout(timer)
   }, [])
 
   const mobileEnabled = smsEnabled || whatsappEnabled
