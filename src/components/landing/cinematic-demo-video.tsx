@@ -467,11 +467,11 @@ export function CinematicDemoVideo({ className }: { className?: string }) {
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const totalDuration = SCENES.reduce((acc, s) => acc + s.duration, 0)
-  let accumulated = 0
-  const foundScene = SCENES.findIndex(item => {
-    accumulated += (item.duration / totalDuration) * 100
-    return progress < accumulated
-  })
+  const foundScene = SCENES.findIndex((_, index) =>
+    progress < SCENES.slice(0, index + 1).reduce(
+      (sum, item) => sum + (item.duration / totalDuration) * 100, 0,
+    ),
+  )
   const currentScene = foundScene < 0 ? SCENES.length - 1 : foundScene
   const scene = SCENES[currentScene]
   const narration = useTypewriter(scene?.narration || '', isPlaying, 25 / speed)
