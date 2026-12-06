@@ -6,10 +6,10 @@ assert.equal(new Set(EADMIN_MODULES.map(m => m.id)).size, 15)
 assert.equal(new Set(EADMIN_MODULES.map(m => m.name)).size, 15)
 const pages = EADMIN_MODULES.flatMap(m => [...m.pages])
 assert.equal(new Set(pages).size, pages.length)
-for (const module of EADMIN_MODULES) {
-  assert.ok(module.name.startsWith('eAdmin '))
-  if (module.status === 'planned') assert.equal(module.pages.length, 0)
-  for (const page of module.pages) assert.equal(moduleForPage(page)?.id, module.id)
+for (const entry of EADMIN_MODULES) {
+  assert.ok(entry.name.startsWith('eAdmin '))
+  if (entry.status === 'planned') assert.equal(entry.pages.length, 0)
+  for (const page of entry.pages) assert.equal(moduleForPage(page)?.id, entry.id)
 }
 assert.equal(moduleForPage('login'), undefined)
 assert.equal(moduleForPage('ged')?.name, 'eAdmin GED')
