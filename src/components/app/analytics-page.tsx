@@ -319,7 +319,7 @@ export default function AnalyticsPage() {
     setLiveLoading(true)
     try {
       if (!token) throw new Error('Session absente')
-      const response = await fetch(`${API_URL}/analytics/requests`, {
+      const response = await fetch(`${API_URL}/api/v1/analytics/requests`, {
         headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', credentials: 'include',
       })
       if (!response.ok) throw new Error('Statistiques indisponibles')
