@@ -117,7 +117,8 @@ export function AdminPage() {
   }
 
   useEffect(() => {
-    refreshMonitoring()
+    const timer = window.setTimeout(() => { refreshMonitoring() }, 0)
+    return () => window.clearTimeout(timer)
   }, [logFilter])
 
   const showToast = (message: string) => {

@@ -145,13 +145,15 @@ export function ManagedUsersPage() {
   }
 
   useEffect(() => {
-    void loadUsers()
+    const timer = window.setTimeout(() => { void loadUsers() }, 0)
+    return () => window.clearTimeout(timer)
     // Filters are deliberately server-authoritative; reload when they change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roleFilter])
 
   useEffect(() => {
-    void loadGovernedInstitutions()
+    const timer = window.setTimeout(() => { void loadGovernedInstitutions() }, 0)
+    return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actor?.role])
 
