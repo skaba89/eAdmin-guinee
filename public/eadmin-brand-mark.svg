@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">eAdmin Guinée</title>
+  <rect width="64" height="64" rx="14" fill="#0B2E58"/>
+  <path d="M12 25 32 12 52 25Z" fill="#C8A45C"/>
+  <path d="M15 29h34M19 30v17M32 30v17M45 30v17M14 50h36" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M14 56h12" stroke="#CE1126" stroke-width="3"/>
+  <path d="M26 56h12" stroke="#FCD116" stroke-width="3"/>
+  <path d="M38 56h12" stroke="#009460" stroke-width="3"/>
+</svg>
