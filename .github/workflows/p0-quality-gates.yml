@@ -229,6 +229,9 @@ jobs:
           test "$HEADS_RC" = 0
           test "$HEADS_COUNT" = 1
 
+      - name: Prove dormant module PostgreSQL isolation and constraints
+        run: python scripts/check_eadmin_module_foundation.py
+
   frontend-quality:
     name: Frontend lint, typecheck and build
     runs-on: ubuntu-latest
