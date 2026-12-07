@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -323,3 +324,26 @@ async def get_request_analytics(
     for status, count in result.all():
         counts[status.value] = count
     return RequestAnalytics(total=sum(counts.values()), by_status=counts)
+
+
+@router.get(
+    "/requests/export.csv",
+    dependencies=[Depends(require_permission("analytics", "read"))],
+)
+async def export_request_analytics(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Response:
+    """Export the same scoped aggregates as the request analytics endpoint."""
+    data = await get_request_analytics(db=db, current_user=current_user)
+    rows = ["statut,nombre"]
+    rows.extend(f"{status},{count}" for status, count in data.by_status.items())
+    rows.append(f"total,{data.total}")
+    return Response(
+        content="\n".join(rows) + "\n",
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": 'attachment; filename="eadmin-demandes.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
