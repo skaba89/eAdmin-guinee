@@ -58,6 +58,7 @@ def main():
             """)
             cur.execute("SET LOCAL ROLE eadmin_module_proof")
             cur.execute("SELECT set_config('app.current_tenant_id', 'module-proof', true)")
+            cur.execute("SELECT set_config('app.current_role', 'CITOYEN', true)")
             for table in TABLES:
                 cur.execute(sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier(table)))
                 assert cur.fetchone()[0] == 0, table
