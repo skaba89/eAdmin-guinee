@@ -46,10 +46,10 @@ def main():
                     id, tenant_id, service_id, version, category_id, category_name,
                     name, description, fee_label, expected_processing_label,
                     sla_business_days, required_documents, routing_terms,
-                    policy_status, document_template_status, is_active
+                    policy_status, source_reference, document_template_status, is_active
                 ) VALUES ('10000000-0000-0000-0000-000000000001', 'module-proof',
                     'proof', 1, 'proof', 'Proof', 'Proof', '', 'test', '',
-                    1, '[]', '[]', 'approved', 'not_configured', true)
+                    1, '[]', '[]', 'approved', 'CI institutional reference', 'not_configured', true)
             """)
             cur.execute("""
                 INSERT INTO eadmin_tariffs
