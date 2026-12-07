@@ -21,6 +21,7 @@ from app.models.document import Document, DocumentStatusEnum
 from app.models.service_request import ServiceRequest, ServiceRequestStatusEnum
 from app.models.user import User
 from app.models.workflow import Workflow, WorkflowStatusEnum
+from app.services.analytics_xlsx import request_counts_xlsx
 
 router = APIRouter()
 
@@ -344,6 +345,26 @@ async def export_request_analytics(
         media_type="text/csv",
         headers={
             "Content-Disposition": 'attachment; filename="eadmin-demandes.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get(
+    "/requests/export.xlsx",
+    dependencies=[Depends(require_permission("analytics", "read"))],
+)
+async def export_request_analytics_xlsx(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Response:
+    """Export the same scoped aggregates as CSV in genuine XLSX format."""
+    data = await get_request_analytics(db=db, current_user=current_user)
+    return Response(
+        content=request_counts_xlsx(data.by_status, data.total),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": 'attachment; filename="eadmin-demandes.xlsx"',
             "Cache-Control": "no-store",
         },
     )
