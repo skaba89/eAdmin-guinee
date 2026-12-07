@@ -12,10 +12,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import get_current_user
+from app.api.service_requests import _apply_request_scope
 from app.database import get_db
 from app.middleware.rbac import require_permission
 from app.models.courrier import Courrier, CourrierPriorityEnum, CourrierStatusEnum, CourrierTypeEnum
 from app.models.document import Document, DocumentStatusEnum
+from app.models.service_request import ServiceRequest, ServiceRequestStatusEnum
 from app.models.user import User
 from app.models.workflow import Workflow, WorkflowStatusEnum
 
@@ -295,3 +297,29 @@ async def get_performance_metrics(
         documents_approuves_mois=documents_approuves,
         workflows_completes_mois=workflows_completes,
     )
+
+
+class RequestAnalytics(BaseModel):
+    total: int
+    by_status: dict[str, int]
+
+
+@router.get(
+    "/requests",
+    response_model=RequestAnalytics,
+    dependencies=[Depends(require_permission("analytics", "read"))],
+)
+async def get_request_analytics(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> RequestAnalytics:
+    """Aggregate only requests visible to the authenticated principal."""
+    query = _apply_request_scope(
+        select(ServiceRequest.status, func.count(ServiceRequest.id)),
+        current_user,
+    ).group_by(ServiceRequest.status)
+    result = await db.execute(query)
+    counts = {status.value: 0 for status in ServiceRequestStatusEnum}
+    for status, count in result.all():
+        counts[status.value] = count
+    return RequestAnalytics(total=sum(counts.values()), by_status=counts)

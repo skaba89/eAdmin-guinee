@@ -49,6 +49,8 @@ import {
   Legend,
 } from 'recharts'
 import { useAppStore } from '@/store/app-store'
+import { API_URL } from '@/lib/api-base-url'
+import { getActiveAccessToken } from '@/lib/auth-client'
 
 const CHART_COLORS = ['#0B2E58', '#3B7DD8', '#C8A45C', '#10B981', '#EF4444']
 
@@ -305,6 +307,30 @@ function exportTextReport(period: string, summary: { label: string; value: strin
 
 export default function AnalyticsPage() {
   const navigate = useAppStore((s) => s.navigate)
+  const actor = useAppStore(s => s.user)
+  const [live, setLive] = useState<{ total: number; by_status: Record<string, number> } | null>(null)
+  const [liveToken, setLiveToken] = useState<string | null>(null)
+  const [liveError, setLiveError] = useState(false)
+  const [liveLoading, setLiveLoading] = useState(false)
+  const loadLive = useCallback(async () => {
+    const token = getActiveAccessToken()
+    setLive(null)
+    setLiveError(false)
+    setLiveLoading(true)
+    try {
+      if (!token) throw new Error('Session absente')
+      const response = await fetch(`${API_URL}/api/v1/analytics/requests`, {
+        headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', credentials: 'include',
+      })
+      if (!response.ok) throw new Error('Statistiques indisponibles')
+      const data = await response.json()
+      if (getActiveAccessToken() === token) { setLive(data); setLiveToken(token) }
+    } catch {
+      if (getActiveAccessToken() === token) setLiveError(true)
+    } finally {
+      if (getActiveAccessToken() === token) setLiveLoading(false)
+    }
+  }, [])
   const [selectedPeriod, setSelectedPeriod] = useState<string>('30d')
   const [successToast, setSuccessToast] = useState('')
   const [exportingText, setExportingText] = useState(false)
@@ -382,6 +408,20 @@ export default function AnalyticsPage() {
         Données fictives : ces indicateurs et exports illustrent le module. Ils ne constituent pas des statistiques institutionnelles réelles.
       </div>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Demandes administratives — données serveur</CardTitle>
+          <CardDescription>Périmètre du compte connecté, toutes périodes. Aucun chiffre fictif en cas d'erreur.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Button onClick={() => void loadLive()} disabled={!actor || liveLoading}>Actualiser les données réelles</Button>
+          {liveError && <p role="alert">Statistiques indisponibles.</p>}
+          {live && !liveLoading && actor && liveToken === getActiveAccessToken() && <div>
+            <p className="text-xl font-bold">{live.total.toLocaleString('fr-FR')} demandes</p>
+            <div className="grid gap-2 sm:grid-cols-2">{Object.entries(live.by_status).map(([status, count]) => <p key={status}>{status} : {count}</p>)}</div>
+          </div>}
+        </CardContent>
+      </Card>
       {/* Quick Actions */}
       <motion.div variants={itemVariants}>
         <Card className="shadow-sm border-[#C8A45C]/20 dark:border-[#D4B878]/20 bg-gradient-to-r from-[#0B2E58]/[0.02] to-[#C8A45C]/[0.02] dark:from-[#3B7DD8]/[0.05] dark:to-[#D4B878]/[0.03]">
