@@ -22,6 +22,7 @@ from app.models.administrative_service import AdministrativeService
 from app.models.institution import Institution
 from app.models.institution_service_assignment import InstitutionServiceAssignment
 from app.models.user import RoleEnum, User
+from app.services.finance_tariff_reader import read_approved_tariff
 from app.services.institution_scope import institution_descendant_ids_query
 from app.services.service_catalog import (
     get_active_service,
@@ -437,3 +438,33 @@ async def publish_service_version(
     await db.flush()
     await db.refresh(item)
     return serialize_service(item)
+
+
+@router.get("/finance/{service_id}/tariff", summary="Tarif administratif approuvé")
+async def get_approved_service_tariff(
+    service_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    tenant_id = (current_user.tenant_id or "").strip()
+    if not tenant_id or not current_user.is_active:
+        raise HTTPException(status_code=403, detail="Périmètre authentifié requis.")
+    if not service_id.strip() or len(service_id) > 100:
+        raise HTTPException(status_code=422, detail="Identifiant de démarche invalide.")
+    # Only nationally scoped administrators initially; no implicit municipal access.
+    if current_user.role not in (RoleEnum.MINISTRE, RoleEnum.SUPER_ADMIN):
+        raise HTTPException(status_code=403, detail="Accès financier non autorisé.")
+    try:
+        tariff = await read_approved_tariff(
+            db, tenant_id=tenant_id, service_id=service_id, at=datetime.now(timezone.utc),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail="Tarification non qualifiée.") from exc
+    if tariff is None:
+        raise HTTPException(status_code=404, detail="Aucun tarif approuvé en vigueur.")
+    return {
+        "service_id": tariff.service_id, "catalog_version": tariff.catalog_version,
+        "amount_gnf": tariff.amount_gnf, "currency": "GNF",
+        "source_reference": tariff.source_reference,
+        "effective_from": tariff.effective_from, "effective_to": tariff.effective_to,
+    }
