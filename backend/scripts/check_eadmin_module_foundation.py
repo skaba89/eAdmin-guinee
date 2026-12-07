@@ -22,6 +22,7 @@ def main():
                 raise RuntimeError("Unexpected test database")
             cur.execute("CREATE ROLE eadmin_module_proof NOSUPERUSER NOBYPASSRLS NOLOGIN")
             cur.execute("GRANT USAGE ON SCHEMA public TO eadmin_module_proof")
+            cur.execute("GRANT SELECT ON administrative_services TO eadmin_module_proof")
             for table in TABLES:
                 cur.execute(
                     "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = %s::regclass",
@@ -62,6 +63,14 @@ def main():
             for table in TABLES:
                 cur.execute(sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier(table)))
                 assert cur.fetchone()[0] == 0, table
+            cur.execute("SELECT set_config('app.current_role', 'MINISTRE', true)")
+            cur.execute("SELECT amount_gnf FROM eadmin_tariffs")
+            assert cur.fetchall() == [(100,)], "Authorized own-tenant tariff must be visible"
+            cur.execute("SELECT set_config('app.current_tenant_id', 'other-tenant', true)")
+            cur.execute("SELECT count(*) FROM eadmin_tariffs")
+            assert cur.fetchone()[0] == 0, "Cross-tenant tariff must stay hidden"
+            cur.execute("SELECT set_config('app.current_tenant_id', 'module-proof', true)")
+            cur.execute("SELECT set_config('app.current_role', 'CITOYEN', true)")
             cur.execute("SAVEPOINT denied_write")
             try:
                 cur.execute("""
@@ -75,7 +84,7 @@ def main():
             else:
                 raise RuntimeError("Dormant table accepted runtime insertion")
         conn.rollback()
-    print("PASS: four FORCE RLS tables; seeded tariff hidden; runtime write denied")
+    print("PASS: FORCE RLS; citizen denied; minister own-tenant read; cross-tenant denied; runtime write denied")
 
 
 if __name__ == "__main__":
