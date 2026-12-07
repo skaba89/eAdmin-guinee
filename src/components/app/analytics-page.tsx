@@ -331,6 +331,35 @@ export default function AnalyticsPage() {
       if (getActiveAccessToken() === token) setLiveLoading(false)
     }
   }, [])
+  const [exportingLive, setExportingLive] = useState(false)
+  const downloadLive = async () => {
+    const token = getActiveAccessToken()
+    if (!token || exportingLive) return
+    setExportingLive(true)
+    try {
+      const response = await fetch(`${API_URL}/api/v1/analytics/requests/export.csv`, {
+        headers: { Authorization: `Bearer ${token}` }, credentials: 'include', cache: 'no-store',
+      })
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('text/csv')) {
+        throw new Error('Export indisponible')
+      }
+      const blob = await response.blob()
+      if (getActiveAccessToken() !== token) return
+      const url = URL.createObjectURL(blob)
+      try {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = 'eadmin-demandes.csv'
+        link.click()
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    } catch {
+      if (getActiveAccessToken() === token) setSuccessToast('Export des données réelles indisponible.')
+    } finally {
+      setExportingLive(false)
+    }
+  }
   const [selectedPeriod, setSelectedPeriod] = useState<string>('30d')
   const [successToast, setSuccessToast] = useState('')
   const [exportingText, setExportingText] = useState(false)
@@ -414,7 +443,10 @@ export default function AnalyticsPage() {
           <CardDescription>Périmètre du compte connecté, toutes périodes. Aucun chiffre fictif en cas d'erreur.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Button onClick={() => void loadLive()} disabled={!actor || liveLoading}>Actualiser les données réelles</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void loadLive()} disabled={!actor || liveLoading}>Actualiser les données réelles</Button>
+            <Button variant="outline" onClick={() => void downloadLive()} disabled={!actor || exportingLive}>Exporter les données réelles (CSV)</Button>
+          </div>
           {liveError && <p role="alert">Statistiques indisponibles.</p>}
           {live && !liveLoading && actor && liveToken === getActiveAccessToken() && <div>
             <p className="text-xl font-bold">{live.total.toLocaleString('fr-FR')} demandes</p>
