@@ -1,5 +1,4 @@
 from io import BytesIO
-from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import pytest
@@ -11,11 +10,12 @@ def test_xlsx_contains_numeric_cells_and_literal_labels():
     content = request_counts_xlsx({"=1+1": 3, "a & b": 2}, 5)
     with ZipFile(BytesIO(content)) as archive:
         assert archive.testzip() is None
-        root = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
-        ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
-        assert root.find(".//s:c[@r='A2']/s:is/s:t", ns).text == "=1+1"
-        assert root.find(".//s:c[@r='B4']/s:v", ns).text == "5"
-        assert root.find(".//s:f", ns) is None
+        sheet = archive.read("xl/worksheets/sheet1.xml")
+        assert b'<c r="A2" t="inlineStr"><is><t>=1+1</t></is></c>' in sheet
+        assert b'<c r="A3" t="inlineStr"><is><t>a &amp; b</t></is></c>' in sheet
+        assert b'<c r="B4"><v>5</v></c>' in sheet
+        assert b"<f>" not in sheet
+        assert b"<f " not in sheet
 
 
 def test_xlsx_rejects_bad_totals():
